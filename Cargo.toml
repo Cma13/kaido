@@ -1,0 +1,12 @@
+[package]
+name = "kaido"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Gestor de hosts SSH en terminal, con soporte para kitty y kitten"
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+toml = "0.8"
+serde = { version = "1.0.229", features = ["derive"] }

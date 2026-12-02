@@ -1,0 +1,39 @@
+# Configuración de kaido (~/.config/kaido/config.toml). Todo es opcional.
+
+[ssh]
+# auto: kitten ssh dentro de kitty si está instalado; kitten: siempre; ssh: siempre ssh.
+launcher = "auto"
+
+[banner]
+# false: oculta el haiku de arriba.
+haiku = true
+
+[updates]
+# false: no consulta GitHub al arrancar (no avisa de nuevas versiones).
+check = true
+
+[theme]
+bg = "#1f1f28"
+accent = "#7e9cd8"
+muted = "#727169"
+pinned = "#e6c384"
+readonly = "#957fb8"
+error = "#e46876"
+selection = "#2d4f67"
+input = "#2a2a37"
+
+[keys]
+up = "k"
+down = "j"
+search = "/"
+connect = "enter"
+pin = "p"
+tags = "t"
+add = "a"
+edit = "e"
+delete = "d"
+sort = "s"
+theme = "T"
+settings = "c"
+help = "?"
+quit = "q"

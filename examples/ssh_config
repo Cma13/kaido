@@ -1,0 +1,18 @@
+# Ejemplo para probar kaido. Cópialo a otro sitio y usa KAIDO_CONFIG=<ruta>.
+Host *
+    ServerAliveInterval 60
+
+# kaido: tags=prod,db pinned
+Host web
+    HostName 10.0.0.5
+    User deploy
+    Port 2222
+    IdentityFile ~/.ssh/id_ed25519
+
+Host staging-*
+    User dev
+
+# kaido: tags=infra
+Host bastion
+    HostName bastion.example.com
+    User admin
