@@ -38,7 +38,7 @@ El proyecto empezó llamándose *kittyssh*, porque nació para la terminal kitty
 - ★ **Favoritos y etiquetas** guardados junto al propio `Host`, para que viajen con tu config.
 - 🕑 **Orden por alias o por último uso.**
 - 🛡️ **Copias de seguridad automáticas** antes de cada escritura.
-- 🎛️ **Diálogo de ajustes** con `c`: lanzador, tema, haiku y avisos, sin editar ficheros.
+- 🎛️ **Diálogo de ajustes** con `c`: lanzador, tema, haiku, avisos, bordes dobles o simples y kanji en los títulos, sin editar ficheros.
 - 🎨 **8 temas** con vista previa en vivo: Kanagawa (por defecto), Clásico, Catppuccin Mocha, Tokyo Night, Gruvbox Dark, Nord, Dracula y Solarized Dark.
 - 🌸 **Un haiku de Bashō en cada arranque**, elegido entre 147.
 - 🔔 **Aviso de nuevas versiones** y actualización con `kaido update`.
@@ -88,6 +88,8 @@ Pulsa `c` para abrir el diálogo de ajustes sin tocar ningún fichero:
 | Tema | Los 8 temas incluidos |
 | Haiku en el banner | sí · no |
 | Avisar de nuevas versiones | sí · no |
+| Bordes dobles | sí · no (línea simple) |
+| Kanji en los títulos | sí · no |
 
 `↑` `↓` eligen el ajuste y `←` `→` o `Espacio` cambian su valor, que se aplica al momento. `Enter` lo guarda en `config.toml` y `Esc` deshace los cambios. El aviso de nuevas versiones se aplica en el siguiente arranque.
 
@@ -104,6 +106,10 @@ haiku = true        # false oculta el haiku
 
 [updates]
 check = true        # false no consulta GitHub al arrancar
+
+[ui]
+double_border = true  # false usa bordes de línea simple
+kanji = true          # false quita los kanji de los títulos
 
 [keys]
 connect = "enter"   # cualquier tecla se puede reasignar

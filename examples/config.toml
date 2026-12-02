@@ -12,6 +12,12 @@ haiku = true
 # false: no consulta GitHub al arrancar (no avisa de nuevas versiones).
 check = true
 
+[ui]
+# false: bordes de línea simple en lugar de doble.
+double_border = true
+# false: quita los kanji de los títulos (Hosts, Detalles, diálogos).
+kanji = true
+
 [theme]
 bg = "#1f1f28"
 accent = "#7e9cd8"

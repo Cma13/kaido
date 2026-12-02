@@ -16,6 +16,22 @@ pub struct Settings {
     pub keys: Keys,
     pub updates: Updates,
     pub banner: Banner,
+    pub ui: Ui,
+}
+
+#[derive(Deserialize, Serialize, Clone, PartialEq, Debug)]
+#[serde(default)]
+pub struct Ui {
+    /// Marcos de doble línea; `false` usa línea simple.
+    pub double_border: bool,
+    /// Kanji delante del título de cada marco.
+    pub kanji: bool,
+}
+
+impl Default for Ui {
+    fn default() -> Self {
+        Ui { double_border: true, kanji: true }
+    }
 }
 
 #[derive(Deserialize, Serialize, Clone, PartialEq, Debug)]
@@ -171,6 +187,7 @@ struct PrefsDoc<'a> {
     ssh: &'a Ssh,
     banner: &'a Banner,
     updates: &'a Updates,
+    ui: &'a Ui,
     theme: &'a Theme,
 }
 
@@ -181,7 +198,7 @@ pub fn save_theme(theme: &Theme) -> io::Result<()> {
 
 /// Guarda lanzador, banner, avisos de versión y tema, sustituyendo solo esas secciones.
 pub fn save_prefs(s: &Settings) -> io::Result<()> {
-    save_sections(&PrefsDoc { ssh: &s.ssh, banner: &s.banner, updates: &s.updates, theme: &s.theme })
+    save_sections(&PrefsDoc { ssh: &s.ssh, banner: &s.banner, updates: &s.updates, ui: &s.ui, theme: &s.theme })
 }
 
 fn save_sections(doc: &impl Serialize) -> io::Result<()> {
@@ -276,11 +293,12 @@ mod tests {
         s.ssh.launcher = "ssh".into();
         s.banner.haiku = false;
         s.updates.check = false;
-        let block = toml::to_string(&PrefsDoc { ssh: &s.ssh, banner: &s.banner, updates: &s.updates, theme: &s.theme }).unwrap();
+        s.ui.kanji = false;
+        let block = toml::to_string(&PrefsDoc { ssh: &s.ssh, banner: &s.banner, updates: &s.updates, ui: &s.ui, theme: &s.theme }).unwrap();
         let out = replace_sections("[ssh]\nlauncher = \"kitten\"\n\n[keys]\nup = \"w\"\n", &block);
         let parsed: Settings = toml::from_str(&out).unwrap();
         assert_eq!(parsed.ssh.launcher, "ssh");
-        assert!(!parsed.banner.haiku && !parsed.updates.check);
+        assert!(!parsed.banner.haiku && !parsed.updates.check && !parsed.ui.kanji && parsed.ui.double_border);
         assert_eq!(parsed.keys.up, "w");
         assert_eq!(out.matches("[ssh]").count(), 1);
     }

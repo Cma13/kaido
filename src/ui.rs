@@ -11,7 +11,7 @@ use ratatui::{
 use crate::app::{App, Form, Mode, DEFAULT_IDENTITY, IDENTITY, LABELS, SETTING_LABELS, TAGS};
 use crate::config::HostEntry;
 use crate::haiku;
-use crate::settings::{self, now_secs, Settings, Theme};
+use crate::settings::{self, now_secs, Settings};
 
 #[derive(Clone, Copy)]
 struct Colors {
@@ -23,10 +23,14 @@ struct Colors {
     error: Color,
     selection: Color,
     input: Color,
+    /// No son colores, pero viajan con ellos a cada marco: ver `frame`.
+    border: BorderType,
+    kanji: bool,
 }
 
-impl From<&Theme> for Colors {
-    fn from(t: &Theme) -> Self {
+impl From<&Settings> for Colors {
+    fn from(s: &Settings) -> Self {
+        let t = &s.theme;
         Colors {
             bg: color(&t.bg),
             accent: color(&t.accent),
@@ -36,6 +40,8 @@ impl From<&Theme> for Colors {
             error: color(&t.error),
             selection: color(&t.selection),
             input: color(&t.input),
+            border: if s.ui.double_border { BorderType::Double } else { BorderType::Plain },
+            kanji: s.ui.kanji,
         }
     }
 }
@@ -48,7 +54,7 @@ fn color(s: &str) -> Color {
 const CARMINE: Color = Color::Rgb(0xc9, 0x2a, 0x4a);
 
 pub fn draw(f: &mut Frame, app: &App) {
-    let colors = Colors::from(&app.settings.theme);
+    let colors = Colors::from(&app.settings);
     f.render_widget(Block::default().style(Style::default().bg(colors.bg)), f.area());
     let [banner, header, body, footer] = Layout::vertical([
         Constraint::Length(if app.haiku.is_some() { 2 } else { 0 }),
@@ -367,10 +373,11 @@ fn draw_settings(f: &mut Frame, app: &App, row: usize, c: Colors) {
     f.render_widget(Paragraph::new(lines).block(frame("設定 · Ajustes", c)), area);
 }
 
-/// Marco de doble línea con título en kanji, en el color de acento del tema.
+/// Marco (doble o simple según ajustes) con título "kanji · texto"; sin kanji queda solo el texto.
 fn frame(title: &str, c: Colors) -> Block<'static> {
+    let title = if c.kanji { title } else { title.split_once(" · ").map_or(title, |(_, t)| t) };
     Block::bordered()
-        .border_type(BorderType::Double)
+        .border_type(c.border)
         .border_style(Style::default().fg(c.accent))
         .title(format!(" {title} "))
         .title_style(Style::default().fg(c.accent).add_modifier(Modifier::BOLD))
@@ -410,5 +417,12 @@ mod tests {
         let row0 = text[0].replace(' ', "");
         assert!(crate::haiku::HAIKU.iter().any(|(ja, _)| row0.contains(&ja.replace(' ', ""))));
         assert!(text[3].contains('╔'));
+
+        app.settings.ui.double_border = false;
+        app.settings.ui.kanji = false;
+        term.draw(|f| draw(f, &app)).unwrap();
+        let buf = term.backend().buffer().clone();
+        let row3: String = (0..80).map(|x| buf[(x, 3)].symbol().to_string()).collect();
+        assert!(row3.contains('┌') && row3.contains("Hosts") && !row3.contains('接'));
     }
 }

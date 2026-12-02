@@ -6,7 +6,7 @@ use std::path::Path;
 use crossterm::event::KeyCode;
 
 use crate::config::{self, Fields, HostEntry};
-use crate::settings::{self, Banner, Settings, Ssh, State, Theme, Updates};
+use crate::settings::{self, Banner, Settings, Ssh, State, Theme, Ui, Updates};
 use crate::store::{self, Store};
 
 pub const LABELS: [&str; 6] = ["Alias", "HostName", "Usuario", "Puerto", "IdentityFile", "Etiquetas"];
@@ -70,12 +70,14 @@ pub struct Prefs {
     ssh: Ssh,
     banner: Banner,
     updates: Updates,
+    ui: Ui,
     theme: Theme,
     haiku: Option<u64>,
 }
 
 /// Filas del diálogo de ajustes, en orden.
-pub const SETTING_LABELS: [&str; 4] = ["Lanzador SSH", "Tema", "Haiku en el banner", "Avisar de nuevas versiones"];
+pub const SETTING_LABELS: [&str; 6] =
+    ["Lanzador SSH", "Tema", "Haiku en el banner", "Avisar de nuevas versiones", "Bordes dobles", "Kanji en los títulos"];
 
 pub enum Action {
     None,
@@ -274,7 +276,7 @@ impl App {
             Cmd::Theme => self.open_theme_picker(),
             Cmd::Settings => {
                 let s = &self.settings;
-                let original = Prefs { ssh: s.ssh.clone(), banner: s.banner.clone(), updates: s.updates.clone(), theme: s.theme.clone(), haiku: self.haiku };
+                let original = Prefs { ssh: s.ssh.clone(), banner: s.banner.clone(), updates: s.updates.clone(), ui: s.ui.clone(), theme: s.theme.clone(), haiku: self.haiku };
                 self.mode = Mode::Settings { row: 0, original: Box::new(original) };
             }
             Cmd::Help => self.mode = Mode::Help,
@@ -317,11 +319,11 @@ impl App {
     }
 
     /// Valor que muestra cada fila del diálogo de ajustes.
-    pub fn setting_values(&self) -> [String; 4] {
+    pub fn setting_values(&self) -> [String; 6] {
         let s = &self.settings;
         let yes_no = |b: bool| if b { "sí" } else { "no" }.to_string();
         let theme = settings::presets().into_iter().find(|(_, t)| *t == s.theme).map_or("Personalizado", |(n, _)| n);
-        [s.ssh.launcher.clone(), theme.to_string(), yes_no(s.banner.haiku), yes_no(s.updates.check)]
+        [s.ssh.launcher.clone(), theme.to_string(), yes_no(s.banner.haiku), yes_no(s.updates.check), yes_no(s.ui.double_border), yes_no(s.ui.kanji)]
     }
 
     /// ↑↓ eligen fila, ←→/Espacio cambian el valor y se aplica en vivo; Enter guarda y Esc deshace.
@@ -342,7 +344,7 @@ impl App {
             KeyCode::Esc => {
                 if let Mode::Settings { original, .. } = std::mem::replace(&mut self.mode, Mode::Normal) {
                     let p = *original;
-                    (self.settings.ssh, self.settings.banner, self.settings.updates, self.settings.theme) = (p.ssh, p.banner, p.updates, p.theme);
+                    (self.settings.ssh, self.settings.banner, self.settings.updates, self.settings.ui, self.settings.theme) = (p.ssh, p.banner, p.updates, p.ui, p.theme);
                     self.haiku = p.haiku;
                 }
                 return;
@@ -363,7 +365,9 @@ impl App {
                 s.banner.haiku = !s.banner.haiku;
                 self.haiku = s.banner.haiku.then_some(self.haiku.unwrap_or(self.state.haiku_count));
             }
-            _ => s.updates.check = !s.updates.check,
+            3 => s.updates.check = !s.updates.check,
+            4 => s.ui.double_border = !s.ui.double_border,
+            _ => s.ui.kanji = !s.ui.kanji,
         }
     }
 
@@ -722,15 +726,20 @@ mod tests {
         app.key(KeyCode::Char(' '));
         assert!(!app.settings.banner.haiku && app.haiku.is_none());
         app.key(KeyCode::Down);
-        app.key(KeyCode::Down);
         app.key(KeyCode::Char(' '));
         assert!(!app.settings.updates.check);
-        assert_eq!(app.setting_values(), ["ssh", "Clásico", "no", "no"].map(String::from));
+        app.key(KeyCode::Down);
+        app.key(KeyCode::Char(' '));
+        app.key(KeyCode::Down);
+        app.key(KeyCode::Char(' '));
+        assert!(!app.settings.ui.double_border && !app.settings.ui.kanji);
+        assert_eq!(app.setting_values(), ["ssh", "Clásico", "no", "no", "no", "no"].map(String::from));
         app.key(KeyCode::Esc);
         assert!(matches!(app.mode, Mode::Normal));
         assert_eq!(app.settings.ssh.launcher, "auto");
         assert_eq!(app.settings.theme, Theme::default());
         assert!(app.settings.banner.haiku && app.settings.updates.check);
+        assert_eq!(app.settings.ui, settings::Ui::default());
         assert_eq!(app.haiku, Some(3));
     }
 
