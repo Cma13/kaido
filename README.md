@@ -6,7 +6,7 @@
 
 [![Licencia: Apache-2.0](https://img.shields.io/badge/licencia-Apache--2.0-7e9cd8?style=flat-square)](#licencia)
 [![Rust](https://img.shields.io/badge/hecho%20con-Rust-e46876?style=flat-square&logo=rust)](https://www.rust-lang.org)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.1.0-e6c384?style=flat-square)](https://github.com/Cma13/kaido/releases)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.2.0-e6c384?style=flat-square)](https://github.com/Cma13/kaido/releases)
 
 *春立つて まだ九日の 野山哉*
 <br>
